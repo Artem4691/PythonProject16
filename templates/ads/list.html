@@ -1,10 +1,52 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Все объявления{% endblock %}
+
+{% block content %}
+    <h1>Свежие объявления</h1>
+
+    <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;">
+        <input type="text" name="search" placeholder="Поиск по заголовку и описанию..." value="{{ search }}" style="flex: 1; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <select name="category" style="padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <option value="">Все категории</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Найти</button>
+        {% if search or selected_category %}
+            <a href="{% url 'ad_list' %}" class="btn btn-secondary">Сбросить</a>
+        {% endif %}
+    </form>
+
+    {% for ad in page_obj %}
+        <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span class="badge">{{ ad.category.name|default:"Без категории" }}</span>
+                <h3 style="margin: 8px 0;">
+                    <a href="{% url 'ad_detail' ad.id %}" style="color: #0f172a; text-decoration: none;">{{ ad.title }}</a>
+                </h3>
+                <p style="font-size: 18px; font-weight: bold; color: #16a34a; margin: 0;">{{ ad.price }} сом</p>
+            </div>
+            <a href="{% url 'ad_detail' ad.id %}" class="btn">Подробнее</a>
+        </div>
+    {% empty %}
+        <p style="color: #64748b;">Объявлений пока нет.</p>
+    {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+        <div style="margin-top: 24px; display: flex; gap: 8px; align-items: center;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search }}&category={{ selected_category }}" class="btn btn-secondary">← Назад</a>
+            {% endif %}
+
+            <span>Страница <strong>{{ page_obj.number }}</strong> из <strong>{{ page_obj.paginator.num_pages }}</strong></span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search }}&category={{ selected_category }}" class="btn btn-secondary">Вперёд →</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
