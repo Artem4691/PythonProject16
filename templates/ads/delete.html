@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление объявления{% endblock %}
+
+{% block content %}
+    <h1>Удалить объявление?</h1>
+    <p>Вы действительно хотите удалить <strong>«{{ ad.title }}»</strong>?</p>
+
+    <form method="post" style="margin-top: 20px; display: flex; gap: 10px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="{% url 'ad_detail' ad.id %}" class="btn btn-secondary">Отмена</a>
+    </form>
+{% endblock %}
