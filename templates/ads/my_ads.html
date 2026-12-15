@@ -1,10 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Мои объявления{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="margin: 0;">Мои объявления</h1>
+        <a href="{% url 'ad_create' %}" class="btn">+ Новое объявление</a>
+    </div>
+
+    {% for ad in ads %}
+        <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span class="badge">{{ ad.category.name|default:"Без категории" }}</span>
+                <h3 style="margin: 6px 0;">
+                    <a href="{% url 'ad_detail' ad.id %}" style="color: #0f172a; text-decoration: none;">{{ ad.title }}</a>
+                </h3>
+                <p style="font-weight: bold; color: #16a34a; margin: 0;">{{ ad.price }} сом</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <a href="{% url 'ad_edit' ad.id %}" class="btn btn-warning">Редактировать</a>
+                <a href="{% url 'ad_delete' ad.id %}" class="btn btn-danger">Удалить</a>
+            </div>
+        </div>
+    {% empty %}
+        <p style="color: #64748b;">Вы ещё не опубликовали ни одного объявления.</p>
+    {% endfor %}
+{% endblock %}
